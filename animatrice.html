@@ -210,4 +210,4 @@ var qrOk=false;
 async function chargerQR(){ try{ let r=await fetch('/api/admin/qr',{headers:entetes()}); if(!r.ok) return; let j=await r.json(); var el=document.getElementById('qrFixed'); if(el && j.svg){ el.outerHTML=j.svg; qrOk=true; } }catch(e){} }
 async function poll(){ if(document.getElementById('loginBox').style.display==='flex') return; let s=await getState(); if(s && !qrOk) chargerQR(); renderFromServer(s); }
 setInterval(poll,2000); poll();
-</script><div style="font-size:12px;color:#ff7b9c;margin:20px 0">Poz'Aimant - Version 2.6 - Animatrice</div><div id="alerteMdp" class="small" style="display:none;margin:0 0 20px">Attention : aucun mot de passe n'est configuré sur le serveur.</div></body></html>
+</script><div style="font-size:12px;color:#ff7b9c;margin:20px 0">Poz'Aimant - Version 2.7 - Animatrice</div><div id="alerteMdp" class="small" style="display:none;margin:0 0 20px">Attention : aucun mot de passe n'est configuré sur le serveur.</div></body></html>
