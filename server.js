@@ -20,7 +20,7 @@ let state = {
   players: {},
   final: false,
   finMancheText: '',
-  dates: ["1 - Poz'Aimant","2 - Poz'Aimant","3 - Poz'Aimant","4 - Poz'Aimant"]
+  dates: ["18 Déc - Showcase Pop Rock On the Way","24 Déc - Repas de Noël sur réservation","31 Déc - Soirée Blanche comme Neige, DJ live et performances","Prochainement chez Poz'Aimant"]
 };
 
 let lastTick = Date.now();
@@ -176,4 +176,4 @@ app.post('/api/host', (req,res)=>{
 });
 
 const PORT = process.env.PORT || 10000;
-app.listen(PORT, ()=> console.log('PozAimant V2.7 server on '+PORT));
+app.listen(PORT, ()=> console.log('PozAimant V2.8 server on '+PORT));
