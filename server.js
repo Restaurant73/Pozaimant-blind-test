@@ -3,6 +3,8 @@ const path = require('path');
 const crypto = require('crypto');
 const app = express();
 app.use(express.json());
+// Les navigateurs ne gardent aucune page en mémoire : chaque téléphone charge toujours la dernière version
+app.use((req,res,next)=>{ res.setHeader('Cache-Control','no-store, no-cache, must-revalidate'); res.setHeader('Pragma','no-cache'); next(); });
 
 // Mot de passe de l'animatrice : à définir dans Render > Environment, variable ANIMATRICE_CODE
 const HOST_PASSWORD = process.env.ANIMATRICE_CODE || '';
@@ -176,4 +178,4 @@ app.post('/api/host', (req,res)=>{
 });
 
 const PORT = process.env.PORT || 10000;
-app.listen(PORT, ()=> console.log('PozAimant V2.8 server on '+PORT));
+app.listen(PORT, ()=> console.log('PozAimant V2.9 server on '+PORT));
