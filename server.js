@@ -19,6 +19,7 @@ let state = {
   locked: false,
   scores: {},
   joueurs: [],
+  owners: {},
   players: {},
   final: false,
   finMancheText: '',
@@ -137,9 +138,18 @@ app.post('/api/join', (req,res)=>{
   let code=String((req.body&&req.body.code)||'').trim().toUpperCase();
   if(code!==state.roomCode){ noteEchec(echecsCode,ip); res.status(403).json({error:'badcode'}); return; }
   let p=pseudoOf(req.body);
+  // Un pseudo déjà pris par un autre téléphone (encore actif) est refusé ; le même téléphone peut revenir
+  let dev=String((req.body&&req.body.device)||'').slice(0,64), key=p.toLowerCase();
+  let existant=state.joueurs.find(x=>x.toLowerCase()===key);
+  if(existant){
+    let actif=!!state.players[existant];
+    if(actif && state.owners[key]!==undefined && state.owners[key]!==dev){ res.status(409).json({error:'pseudotaken'}); return; }
+    p=existant;
+  }
+  state.owners[key]=dev;
   state.players[p]=Date.now();
   if(!state.joueurs.includes(p) && state.joueurs.length<300) state.joueurs.push(p);
-  res.json(publicState());
+  res.json(Object.assign(publicState(),{pseudo:p}));
 });
 app.post('/api/buzz', (req,res)=>{
   let p=pseudoOf(req.body);
@@ -172,10 +182,10 @@ app.post('/api/host', (req,res)=>{
   if(b.action==='finishManche'){ state.finMancheText='Fin de la '+ (state.manche===1?'première':state.manche+'ème') +' manche'; state.manche++; state.parties++; state.buzzList=[]; state.locked=true; }
   if(b.action==='addPoint' && typeof b.pseudo==='string' && state.buzzList.includes(b.pseudo)){ let d=(b.delta===-1)?-1:1; state.scores[b.pseudo]=Math.max(0,(state.scores[b.pseudo]||0)+d); }
   if(b.action==='finishGame'){ state.final=true; }
-  if(b.action==='newEvening'){ state.manche=1; state.parties=0; state.buzzList=[]; state.locked=false; state.scores={}; state.joueurs=[]; state.final=false; state.finMancheText=''; state.timer={minutes:30,seconds:0,running:false}; }
+  if(b.action==='newEvening'){ state.manche=1; state.parties=0; state.buzzList=[]; state.locked=false; state.scores={}; state.joueurs=[]; state.owners={}; state.final=false; state.finMancheText=''; state.timer={minutes:30,seconds:0,running:false}; }
   if(b.action==='setDates' && Array.isArray(b.dates) && b.dates.length===4){ state.dates=b.dates.map(d=>String(d).slice(0,120)); }
   res.json(adminState());
 });
 
 const PORT = process.env.PORT || 10000;
-app.listen(PORT, ()=> console.log('PozAimant V2.9 server on '+PORT));
+app.listen(PORT, ()=> console.log('PozAimant V3.0 server on '+PORT));
