@@ -154,7 +154,7 @@ function renderFromServer(s){
   var bl=s.buzzList||[]; var rangs=['1er','2ème','3ème'];
   renderClassement(s); window.lastBuzz=bl; var sc=s.scores||{};
   h.innerHTML=[0,1,2].map(function(i){ var n=bl[i]; var pts=n?(sc[n]||0):0; return "<div class='slot r"+(i+1)+(n?" filled":" vide")+"'><span class='rang'>"+(i+1)+"</span><span class='nom'>"+(n?esc(n)+"<small class='pts'>"+pts+" pt"+(pts>1?"s":"")+"</small>":"En attente du "+rangs[i]+"...")+"</span>"+(n?"<button class='pt' onclick='addPoint("+i+",1)' aria-label='Ajouter un point'>+1</button><button class='pt moins' onclick='addPoint("+i+",-1)' aria-label='Retirer un point'>&minus;1</button>":"")+"</div>"; }).join('');
-  if(s.final) document.getElementById('hostMsg').textContent="FIN DE PARTIE - Les clients sont sur l'écran de fin : merci + 4 prochaines dates, sans retour.";
+  if(s.final) document.getElementById('hostMsg').textContent="FIN DE PARTIE - Les clients sont sur l'écran de fin : merci + 3 prochaines dates, sans retour.";
 }
 async function setRoom(){ let v=document.getElementById('newRoom').value.trim().toUpperCase(); if(v.length!==4){document.getElementById('hostMsg').textContent="Tape 4 caractères, par exemple AZER - tu as tapé "+v.length+" lettre(s) : "+v; return;} document.getElementById('roomCodeH').textContent=v; document.getElementById('newRoom').value=""; document.getElementById('hostMsg').textContent="Nouveau code de salle : "+v+" - Annoncez-le au micro !"; await host('setRoom',{code:v}); }
 async function generateRandomCode(){
@@ -210,4 +210,4 @@ var qrOk=false;
 async function chargerQR(){ try{ let r=await fetch('/api/admin/qr',{headers:entetes()}); if(!r.ok) return; let j=await r.json(); var el=document.getElementById('qrFixed'); if(el && j.svg){ el.outerHTML=j.svg; qrOk=true; } }catch(e){} }
 async function poll(){ if(document.getElementById('loginBox').style.display==='flex') return; let s=await getState(); if(s && !qrOk) chargerQR(); renderFromServer(s); }
 setInterval(poll,2000); poll();
-</script><div style="font-size:12px;color:#ff7b9c;margin:20px 0">Poz'Aimant - Version 3.1 - Animatrice</div><div id="alerteMdp" class="small" style="display:none;margin:0 0 20px">Attention : aucun mot de passe n'est configuré sur le serveur.</div></body></html>
+</script><div style="font-size:12px;color:#ff7b9c;margin:20px 0">Poz'Aimant - Version 1.0.0 - Animatrice</div><div id="alerteMdp" class="small" style="display:none;margin:0 0 20px">Attention : aucun mot de passe n'est configuré sur le serveur.</div></body></html>

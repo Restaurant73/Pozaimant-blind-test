@@ -26,7 +26,7 @@ let state = {
   ordersOpen: false,
   orders: [],
   orderSeq: 0,
-  dates: ["18 Déc - Showcase Pop Rock On the Way","24 Déc - Repas de Noël sur réservation","31 Déc - Soirée Blanche comme Neige, DJ live et performances","Prochainement chez Poz'Aimant"]
+  dates: ["18 Déc - Showcase Pop Rock On the Way","24 Déc - Repas de Noël sur réservation","31 Déc - Soirée Blanche comme Neige, DJ live et performances"]
 };
 
 let lastTick = Date.now();
@@ -325,9 +325,9 @@ app.post('/api/host', (req,res)=>{
   if(b.action==='addPoint' && typeof b.pseudo==='string' && state.buzzList.includes(b.pseudo)){ let d=(b.delta===-1)?-1:1; state.scores[b.pseudo]=Math.max(0,(state.scores[b.pseudo]||0)+d); }
   if(b.action==='finishGame'){ state.final=true; }
   if(b.action==='newEvening'){ state.manche=1; state.parties=0; state.buzzList=[]; state.locked=false; state.scores={}; state.joueurs=[]; state.owners={}; state.final=false; state.finMancheText=''; state.timer={minutes:30,seconds:0,running:false}; }
-  if(b.action==='setDates' && Array.isArray(b.dates) && b.dates.length===4){ state.dates=b.dates.map(d=>String(d).slice(0,120)); }
+  if(b.action==='setDates' && Array.isArray(b.dates) && b.dates.length>=1 && b.dates.length<=4){ state.dates=b.dates.map(d=>String(d).slice(0,120)); }
   res.json(adminState());
 });
 
 const PORT = process.env.PORT || 10000;
-app.listen(PORT, ()=> console.log('PozAimant V3.1 server on '+PORT));
+app.listen(PORT, ()=> console.log('PozAimant V1.0.0 server on '+PORT));
