@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="/manifest-reception.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Poz'Aimant">
+<title>Poz'Aimant - Réception</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:#ff7b9c;font-family:system-ui,Arial;text-align:center;padding:12px 14px 30px;-webkit-tap-highlight-color:transparent}
+.card{background:#1e1e1e;border-radius:18px;padding:18px;margin:12px auto;max-width:520px;width:100%}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #444;background:#222;color:#fff;font-size:18px;text-align:center;margin:8px 0}
+button{border:0;border-radius:14px;padding:14px 18px;font-size:18px;font-weight:800;cursor:pointer;margin:6px;font-family:'Cinzel',Georgia,'Times New Roman',serif;letter-spacing:.06em}
+.btn-rose{background:#ff7b9c;color:#111}.small{font-size:14px;color:#ff7b9c}
+*{word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important}
+h3{color:#e63946;font-family:'Cinzel',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;font-size:19px}
+
+.titre{font-family:'Cinzel',Georgia,'Times New Roman',serif!important;font-weight:700;font-size:clamp(32px,9vw,44px);letter-spacing:.12em;margin:6px 0 2px;line-height:1.2;animation:rb 3s ease-in-out infinite alternate}
+@keyframes rb{from{color:#e63946}to{color:#fff}}
+@media (prefers-reduced-motion:reduce){.titre{animation:none;color:#e63946}}
+.sous{font-family:'Cinzel',Georgia,serif;font-size:14px;letter-spacing:.1em;color:#fff;opacity:.85;margin:0 0 8px}
+
+.barre{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:0 auto}
+.barre button{margin:0;font-size:14px;padding:11px 14px;border-radius:12px;background:#2a2325;color:#ff7b9c;border:1px solid #3b2a2f}
+.sticky{position:sticky;top:0;z-index:20;background:#111;padding:6px 0 4px;margin:0 -14px;padding-left:14px;padding-right:14px}
+.bandeau{display:flex;gap:10px;justify-content:center;margin:8px auto 8px;max-width:520px}
+.pastille{flex:1;border-radius:14px;padding:8px 6px;background:#1e1e1e;border:1px solid #3b2a2f;font-family:'Cinzel',Georgia,serif;font-weight:700}
+.pastille b{display:block;font-size:26px;color:#fff}.pastille span{font-size:12px;letter-spacing:.1em;color:#ff7b9c}
+.pastille.alerte{border-color:#e63946;background:linear-gradient(180deg,#2d1519,#1d1315)}.pastille.alerte b{color:#ffd166}
+
+#ouverture{display:block;width:100%;max-width:520px;margin:6px auto 4px;padding:13px 10px;font-size:15px;border-radius:14px;letter-spacing:.08em}
+#ouverture.ferme{background:#3a1217;color:#ff8d95;border:1.5px solid #e63946}
+#ouverture.ouvert{background:#12332f;color:#7be8dc;border:1.5px solid #2ec4b6}
+#sonBtn{display:block;width:100%;max-width:520px;margin:4px auto;padding:10px;font-size:13px;border-radius:12px;background:#e63946;color:#fff}
+#sonBtn.ok{background:#1e1e1e;color:#4ade80;border:1px solid #3b2a2f}
+
+.cmd{background:linear-gradient(180deg,#211b1d,#171314);border:1.5px solid #e63946;border-radius:18px;padding:14px 16px;margin:12px auto;max-width:520px;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.cmd.vue{border:1.5px solid #2ec4b6}
+.cmd.nouveau{animation:flash 1.2s ease-out 1}
+@keyframes flash{from{box-shadow:0 0 0 4px rgba(255,209,102,.9)}to{box-shadow:0 6px 18px rgba(0,0,0,.35)}}
+.haut{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.equipe{font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:clamp(20px,6vw,26px);letter-spacing:.05em;color:#fff;line-height:1.15;overflow-wrap:anywhere!important}
+.heure{font-family:'Cinzel',Georgia,serif;font-size:15px;color:#ffd166;white-space:nowrap}
+.lignes{margin:10px 0 8px;padding:10px 0 0;border-top:1px solid #3b2a2f}
+.lignes div{display:flex;gap:10px;font-size:18px;color:#f3d9de;padding:3px 0;line-height:1.25}
+.lignes div b{flex:0 0 40px;color:#ffd166;font-family:'Cinzel',Georgia,serif}
+.total{text-align:right;font-family:'Cinzel',Georgia,serif;color:#ff7b9c;font-size:15px;margin:0 0 10px}
+.btn{width:100%;margin:0;border-radius:12px;padding:15px;font-size:17px;letter-spacing:.08em;color:#fff;position:relative;overflow:hidden}
+.btn.vu{background:#2ec4b6}
+.btn.serv{background:#3b2a2f;color:#fff;border:1.5px solid #2ec4b6;user-select:none;-webkit-user-select:none;touch-action:none}
+.btn.serv .rempl{position:absolute;left:0;top:0;bottom:0;width:0;background:#2ec4b6;opacity:.55}
+.btn.serv span{position:relative}
+.etat{font-family:'Cinzel',Georgia,serif;font-size:13px;letter-spacing:.06em;color:#4ade80;margin:0 0 8px}
+.hist{max-width:520px;margin:12px auto;background:#1a1617;border:1px solid #3b2a2f;border-radius:16px;padding:12px 14px;text-align:left}
+.hist .equipe{font-size:19px}.hist .lignes div{font-size:16px}
+.hist .btn{background:#2a2325;color:#ff7b9c;border:1px solid #3b2a2f;padding:10px;font-size:14px}
+.vide{color:#8a6a72;font-family:'Cinzel',Georgia,serif;letter-spacing:.08em;margin:40px 0;font-size:16px}
+.rouge{background:#e63946;color:#fff}.gris{background:#333;color:#fff}
+#toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:40;display:none;max-width:520px;margin:0 auto;background:#1e1e1e;border:1.5px solid #2ec4b6;border-radius:14px;padding:10px 14px;align-items:center;justify-content:space-between;gap:10px;color:#fff;font-family:'Cinzel',Georgia,serif;font-size:14px;letter-spacing:.05em}
+#toast button{margin:0;padding:9px 14px;font-size:14px;background:#2ec4b6;color:#fff;border-radius:10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.modal .box{background:#1e1e1e;border:1.5px solid #e63946;border-radius:18px;padding:22px;max-width:360px;width:100%}
+.modal p{color:#fff;font-size:17px;margin:0 0 14px;line-height:1.4}
+#verrou{position:fixed;inset:0;background:#050505;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+#verrou .nb{font-family:'Cinzel',Georgia,serif;font-size:clamp(26px,8vw,36px);color:#fff;letter-spacing:.1em;margin:10px 0 6px}
+#verrou .nb.alerte{color:#ffd166}
+#cadenas{width:130px;height:130px;border-radius:50%;background:#1e1e1e;border:3px solid #e63946;font-size:56px;padding:0;margin:26px 0 10px;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cadenas .rempl{position:absolute;left:0;right:0;bottom:0;height:0;background:#e63946;opacity:.5}
+#cadenas span{position:relative}
+#verrou .aide{color:#8a6a72;font-size:14px;letter-spacing:.06em}
+</style></head><body>
+<div id="loginBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:80;align-items:center;justify-content:center;padding:20px">
+<div class="card" style="max-width:340px"><h3>Mot de passe</h3><input id="mdpInput" type="password" placeholder="Mot de passe" autocomplete="current-password"><button class="btn-rose" style="margin-top:8px" onclick="validerMdp()">Valider</button><p id="mdpMsg" class="small"></p></div></div>
+
+<div id="vueCmd">
+  <div class="sticky">
+    <div class="barre"><button onclick="verrouiller()">&#128274; VERROUILLER</button><button onclick="montrer('hist')">HISTORIQUE</button></div>
+    <h1 class="titre">Réception</h1>
+    <p class="sous">Commandes des tables</p>
+    <div class="bandeau"><div class="pastille alerte" id="pA"><b id="nbNew">0</b><span>À TRAITER</span></div><div class="pastille"><b id="nbSeen">0</b><span>EN PRÉPARATION</span></div></div>
+  </div>
+  <button id="ouverture" class="ferme" onclick="basculerOuverture()">COMMANDES FERMÉES</button>
+  <button id="sonBtn" onclick="activerSon()">&#128263; TOUCHE ICI POUR ACTIVER LE SON</button>
+  <div id="listeCmd"></div>
+</div>
+
+<div id="vueHist" style="display:none">
+  <div class="barre" style="margin-top:4px"><button onclick="montrer('cmd')">&larr; COMMANDES</button><span></span></div>
+  <h1 class="titre">Historique</h1>
+  <p class="sous">Commandes servies de la soirée</p>
+  <div id="listeHist"></div>
+  <div style="max-width:520px;margin:26px auto 0;border-top:1px solid #3b2a2f;padding-top:16px">
+    <button class="btn rouge" style="width:100%;margin:0 0 10px" onclick="demanderEffacer()">EFFACER LA SOIRÉE</button>
+    <button class="btn gris" style="width:100%;margin:0;font-size:13px;padding:11px" onclick="act('test')">ENVOYER UNE COMMANDE TEST</button>
+  </div>
+</div>
+
+<div style="font-size:12px;color:#ff7b9c;margin:22px 0 6px">Poz'Aimant - Version 3.1 - Réception</div>
+
+<div id="toast"><span id="toastTxt"></span><button id="toastBtn">ANNULER</button></div>
+<div id="modal" class="modal"><div class="box"><p id="modalTxt"></p><div style="display:flex;gap:10px"><button class="btn gris" style="flex:1" onclick="fermerModal()">NON</button><button class="btn rouge" style="flex:1" id="modalOui">OUI</button></div></div></div>
+<div id="verrou"><div style="font-size:15px;letter-spacing:.14em;color:#ff7b9c;font-family:'Cinzel',Georgia,serif">ÉCRAN VERROUILLÉ</div><div class="nb" id="vNb">0 commande</div><div class="aide" id="vAide">Les commandes arrivent quand même, avec le son.</div><button id="cadenas" aria-label="Maintenir pour déverrouiller"><div class="rempl" id="cadRempl"></div><span>&#128274;</span></button><div class="aide">Maintiens le cadenas 2 secondes pour déverrouiller</div></div>
+
+<script>
+var MDP=''; try{ MDP=localStorage.getItem('mdpAnim')||''; }catch(e){}
+var ETAT={orders:[],ouvert:false}, CONNUS=null, VUE='cmd', ACTIF=false;
+function entetes(){ return {'Content-Type':'application/json','x-animatrice':MDP}; }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function hm(t){ try{ return new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function euros(n){ return (Math.round(n*100)/100).toFixed(2).replace('.',',')+' €'; }
+
+/* Connexion */
+function showLogin(msg){ var b=document.getElementById('loginBox'); b.style.display='flex'; document.getElementById('mdpMsg').textContent=msg||''; }
+async function validerMdp(){
+  var v=document.getElementById('mdpInput').value; MDP=v;
+  try{
+    var r=await fetch('/api/login',{method:'POST',headers:entetes(),body:'{}'});
+    if(r.status===401){ showLogin('Mot de passe incorrect'); return; }
+    if(r.status===429){ showLogin("Trop d'essais, réessaie dans quelques minutes"); return; }
+    if(!r.ok){ showLogin('Serveur indisponible, réessaie'); return; }
+    try{ localStorage.setItem('mdpAnim',v); }catch(e){}
+    document.getElementById('loginBox').style.display='none'; document.getElementById('mdpInput').value=''; activerSon(); veille(); poll();
+  }catch(e){ showLogin('Serveur indisponible, réessaie'); }
+}
+document.addEventListener('keydown',function(e){ if(e.key==='Enter' && document.getElementById('loginBox').style.display==='flex') validerMdp(); });
+
+/* Appels serveur */
+async function api(url,opt){
+  try{
+    var r=await fetch(url,opt);
+    if(r.status===401){ showLogin(MDP?'Mot de passe incorrect':''); return null; }
+    if(r.status===429){ showLogin("Trop d'essais, réessaie dans quelques minutes"); return null; }
+    if(!r.ok) return null;
+    return await r.json();
+  }catch(e){ return null; }
+}
+async function poll(){
+  if(document.getElementById('loginBox').style.display==='flex') return;
+  var s=await api('/api/reception/state',{headers:entetes()});
+  if(s) recevoir(s);
+}
+async function act(action,id){
+  var s=await api('/api/reception',{method:'POST',headers:entetes(),body:JSON.stringify({action:action,id:id})});
+  if(s) recevoir(s);
+  return s;
+}
+
+/* Son (les téléphones exigent un premier appui) */
+var AC=null;
+function activerSon(){
+  try{
+    if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); }
+    if(AC && AC.state==='suspended') AC.resume();
+    if(AC){ ACTIF=true; var b=document.getElementById('sonBtn'); b.className='ok'; b.innerHTML='&#128266; SON ACTIVÉ'; }
+  }catch(e){}
+}
+function bip(){
+  try{
+    if(!AC||!ACTIF) return;
+    var t=AC.currentTime;
+    [880,1175,880,1175].forEach(function(f,i){
+      var o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t+i*0.22); g.gain.exponentialRampToValueAtTime(0.7,t+i*0.22+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.22+0.2);
+      o.connect(g); g.connect(AC.destination); o.start(t+i*0.22); o.stop(t+i*0.22+0.21);
+    });
+  }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
+}
+
+/* Écran toujours allumé */
+var WL=null;
+async function veille(){ try{ if('wakeLock' in navigator && !WL){ WL=await navigator.wakeLock.request('screen'); WL.addEventListener('release',function(){ WL=null; }); } }catch(e){ WL=null; } }
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') veille(); });
+document.addEventListener('pointerdown',function(){ if(!ACTIF) activerSon(); veille(); },{passive:true});
+
+/* Affichage */
+function lignesHtml(o){ return '<div class="lignes">'+o.items.map(function(i){ return '<div><b>'+i.q+'×</b>'+esc(i.nom)+'</div>'; }).join('')+'</div><div class="total">Total '+euros(o.total)+'</div>'; }
+function recevoir(s){
+  ETAT=s;
+  var nouveaux=[];
+  if(CONNUS===null){ CONNUS={}; s.orders.forEach(function(o){ CONNUS[o.id]=1; }); }
+  else s.orders.forEach(function(o){ if(!CONNUS[o.id]){ CONNUS[o.id]=1; if(o.status==='new') nouveaux.push(o.id); } });
+  if(nouveaux.length) bip();
+  dessiner(nouveaux);
+}
+function dessiner(nouveaux){
+  nouveaux=nouveaux||[];
+  var enCours=ETAT.orders.filter(function(o){ return o.status!=='served'; }).sort(function(a,b){ return a.t-b.t; });
+  var servies=ETAT.orders.filter(function(o){ return o.status==='served'; }).sort(function(a,b){ return b.servedAt-a.servedAt; });
+  var nNew=enCours.filter(function(o){ return o.status==='new'; }).length, nSeen=enCours.length-nNew;
+  document.getElementById('nbNew').textContent=nNew; document.getElementById('nbSeen').textContent=nSeen;
+  var ou=document.getElementById('ouverture');
+  ou.className=ETAT.ouvert?'ouvert':'ferme';
+  ou.textContent=(ETAT.ouvert&&ETAT.partieFinie)?'PARTIE TERMINÉE - NOUVELLES COMMANDES BLOQUÉES':(ETAT.ouvert?'COMMANDES OUVERTES - TOUCHER POUR FERMER':'COMMANDES FERMÉES - TOUCHER POUR OUVRIR');
+  if(ETAT.ouvert&&ETAT.partieFinie) ou.className='ferme';
+  var L=document.getElementById('listeCmd');
+  if(!enCours.length){ L.innerHTML='<div class="vide">Aucune commande en attente</div>'; }
+  else{
+    L.innerHTML=enCours.map(function(o){
+      var vue=o.status==='seen';
+      return '<div class="cmd'+(vue?' vue':'')+(nouveaux.indexOf(o.id)>=0?' nouveau':'')+'" data-id="'+o.id+'">'
+        +'<div class="haut"><div class="equipe">'+esc(o.pseudo)+'</div><div class="heure">'+hm(o.t)+'</div></div>'
+        +lignesHtml(o)
+        +(vue?'<div class="etat">&#10003; Vue à '+hm(o.seenAt)+' - en préparation</div><button class="btn serv" data-serv="'+o.id+'"><div class="rempl"></div><span>SERVIE (MAINTENIR)</span></button>'
+             :'<button class="btn vu" onclick="act(\'seen\','+o.id+')">COMMANDE VUE</button>')
+        +'</div>';
+    }).join('');
+    attacherServie();
+  }
+  var H=document.getElementById('listeHist');
+  if(!servies.length) H.innerHTML='<div class="vide">Aucune commande servie pour le moment</div>';
+  else H.innerHTML=servies.map(function(o){
+    return '<div class="hist"><div class="haut"><div class="equipe">'+esc(o.pseudo)+'</div><div class="heure">'+hm(o.t)+'</div></div>'
+      +lignesHtml(o)
+      +'<div class="etat" style="color:#8a6a72">Arrivée '+hm(o.t)+' - Vue '+hm(o.seenAt)+' - Servie '+hm(o.servedAt)+'</div>'
+      +'<button class="btn" onclick="act(\'restore\','+o.id+')">REMETTRE À TRAITER</button></div>';
+  }).join('');
+  var nv=document.getElementById('vNb'); if(nv){ nv.textContent=nNew+(nNew>1?' commandes':' commande')+(nNew?' à traiter':''); nv.className='nb'+(nNew?' alerte':''); }
+}
+function montrer(v){ VUE=v; document.getElementById('vueCmd').style.display=(v==='cmd')?'':'none'; document.getElementById('vueHist').style.display=(v==='hist')?'':'none'; window.scrollTo(0,0); }
+
+/* Appui long : SERVIE (1 s) */
+function attacherServie(){
+  document.querySelectorAll('[data-serv]').forEach(function(b){
+    var id=Number(b.getAttribute('data-serv')), r=b.querySelector('.rempl'), t0=0, raf=0, fini=false;
+    function maj(){ var p=Math.min(1,(Date.now()-t0)/1000); r.style.width=(p*100)+'%'; if(p>=1){ fini=true; cancelAnimationFrame(raf); servie(id); } else raf=requestAnimationFrame(maj); }
+    function debut(e){ e.preventDefault(); if(fini) return; t0=Date.now(); raf=requestAnimationFrame(maj); }
+    function fin(){ if(fini) return; cancelAnimationFrame(raf); r.style.width='0'; t0=0; }
+    b.addEventListener('pointerdown',debut); b.addEventListener('pointerup',fin); b.addEventListener('pointerleave',fin); b.addEventListener('pointercancel',fin);
+    b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  });
+}
+var toastT=null;
+async function servie(id){
+  try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){}
+  var s=await act('served',id);
+  if(s) toast('Commande servie',function(){ act('restore',id); });
+}
+function toast(txt,fn){
+  var t=document.getElementById('toast'); document.getElementById('toastTxt').textContent=txt; t.style.display='flex';
+  document.getElementById('toastBtn').onclick=function(){ t.style.display='none'; clearTimeout(toastT); fn(); };
+  clearTimeout(toastT); toastT=setTimeout(function(){ t.style.display='none'; },6000);
+}
+
+/* Confirmations (fenêtres maison, jamais de boîte du navigateur) */
+function confirmer(txt,fn){ document.getElementById('modalTxt').textContent=txt; document.getElementById('modal').style.display='flex'; document.getElementById('modalOui').onclick=function(){ fermerModal(); fn(); }; }
+function fermerModal(){ document.getElementById('modal').style.display='none'; }
+function demanderEffacer(){
+  var n=ETAT.orders.filter(function(o){ return o.status!=='served'; }).length;
+  confirmer('Effacer toutes les commandes de la soirée ?'+(n?(' Attention : '+n+(n>1?' commandes ne sont':' commande n\'est')+' pas encore servie'+(n>1?'s':'')+'.'):''),function(){ act('clear'); CONNUS={}; montrer('cmd'); });
+}
+function basculerOuverture(){
+  if(ETAT.ouvert) confirmer('Fermer les commandes ? Les clients ne pourront plus commander.',function(){ act('close'); });
+  else act('open');
+}
+
+/* Verrou d'écran : appui long de 2 s sur le cadenas */
+function verrouiller(){ document.getElementById('verrou').style.display='flex'; activerSon(); veille(); }
+(function(){
+  var b=document.getElementById('cadenas'), r=document.getElementById('cadRempl'), t0=0, raf=0;
+  function maj(){ var p=Math.min(1,(Date.now()-t0)/2000); r.style.height=(p*100)+'%'; if(p>=1){ cancelAnimationFrame(raf); r.style.height='0'; t0=0; document.getElementById('verrou').style.display='none'; } else raf=requestAnimationFrame(maj); }
+  b.addEventListener('pointerdown',function(e){ e.preventDefault(); t0=Date.now(); raf=requestAnimationFrame(maj); });
+  function fin(){ cancelAnimationFrame(raf); r.style.height='0'; t0=0; }
+  b.addEventListener('pointerup',fin); b.addEventListener('pointerleave',fin); b.addEventListener('pointercancel',fin);
+  b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+})();
+
+poll(); setInterval(poll,2000);
+</script></body></html>

@@ -23,6 +23,9 @@ let state = {
   players: {},
   final: false,
   finMancheText: '',
+  ordersOpen: false,
+  orders: [],
+  orderSeq: 0,
   dates: ["18 Déc - Showcase Pop Rock On the Way","24 Déc - Repas de Noël sur réservation","31 Déc - Soirée Blanche comme Neige, DJ live et performances","Prochainement chez Poz'Aimant"]
 };
 
@@ -71,7 +74,8 @@ function publicState(){
     manche: state.manche, parties: state.parties, timer: state.timer,
     buzzList: state.buzzList, locked: state.locked, scores: state.scores,
     final: state.final, finMancheText: state.finMancheText, dates: state.dates,
-    nbConnectes: Object.keys(state.players).length
+    nbConnectes: Object.keys(state.players).length,
+    commandesOuvertes: !!state.ordersOpen && !state.final
   };
 }
 function adminState(){
@@ -113,6 +117,7 @@ function manifest(name, short, start){
 app.get('/icon-192.png', (req,res)=>{ res.type('png').send(ICON_192); });
 app.get('/icon-512.png', (req,res)=>{ res.type('png').send(ICON_512); });
 app.get('/apple-touch-icon.png', (req,res)=>{ res.type('png').send(ICON_180); });
+app.get('/manifest-reception.webmanifest', (req,res)=>{ res.type('application/manifest+json').send(JSON.stringify(manifest("Poz'Aimant","Poz'Aimant",'/reception.html'))); });
 app.get('/manifest-animatrice.webmanifest', (req,res)=>{ res.type('application/manifest+json').send(JSON.stringify(manifest("Poz'Aimant - Animatrice",'Animatrice','/animatrice.html'))); });
 
 // Pages (seuls ces chemins sont accessibles, server.js et package.json ne sont pas téléchargeables)
@@ -123,6 +128,143 @@ function pageJoueurs(req,res){
 app.get('/', pageJoueurs);
 app.get('/index.html', pageJoueurs);
 app.get('/animatrice.html', (req,res)=>{ res.sendFile(path.join(__dirname,'animatrice.html')); });
+app.get('/reception.html', (req,res)=>{ res.sendFile(path.join(__dirname,'reception.html')); });
+
+
+// --- Carte du restaurant (modifiable : prix en euros, une ligne par article) ---
+function I(id,nom,prix,detail){ return {id,nom,prix,detail:detail||''}; }
+const MENU = [
+  {id:'cocktails', nom:'Cocktails', sections:[
+    {titre:'Cocktails', items:[
+      I('c1','Winter Spritz Vanille & Cannelle',10,'Sirop vanille, sirop cannelle, prosecco, perrier, tranche d\'orange & bâton de cannelle'),
+      I('c2','Aperol Spritz',10,'Aperol, prosecco, perrier'),
+      I('c3','Hugo Spritz',10,'Liqueur de sureau, prosecco, perrier, citron vert, menthe fraîche'),
+      I('c4','Mojito',10,'Rhum, menthe, citron vert, sirop de sucre de canne, perrier'),
+      I('c5','Piña Colada',10,'Rhum blanc, malibu, crème de coco, jus d\'ananas, zeste de citron'),
+      I('c6','Pink Gold "Obsidian" au rhum ambré',10,'Rhum ambré, jus d\'ananas, sirop de framboise, zeste de citron'),
+      I('c7','Pink Gold "Obsidian" à la vodka',10,'Vodka, jus d\'ananas, sirop de framboise, zeste de citron'),
+      I('c8','Jack Frost',10,'Vodka, curaçao, jus d\'ananas, crème de coco glacée'),
+      I('c9','Margharita Givrée',10,'Téquila, sirop de cannelle, zeste de citron')
+    ]},
+    {titre:'Mocktails (sans alcool)', items:[
+      I('m1','Freeze d\'Or',7,'Sirop de vanille & cannelle, jus d\'orange, ginger beer & bâton de cannelle'),
+      I('m2','Virgin Mojito',7,'Menthe, citron vert, sirop de sucre de canne, perrier'),
+      I('m3','Le Pink Gold',7,'Jus d\'ananas, sirop de framboise, zeste de citron'),
+      I('m4','Virgin Colada',7,'Crème de coco, jus d\'ananas, zeste de citron vert, sirop de canne'),
+      I('m5','Kiss Cranberry',7,'Jus de cranberry, ginger beer, citron jaune, sirop de canne')
+    ]}
+  ]},
+  {id:'bieres', nom:'Bières', sections:[
+    {titre:'Gallia "Coq d\'habitude" (pression)', items:[
+      I('b1','Gallia 25 cl',4), I('b2','Gallia 50 cl',7.5), I('b3','Gallia pichet 1,5 L',22)
+    ]},
+    {titre:'IPA New Western (pression)', items:[
+      I('b4','IPA New Western 25 cl',5.5), I('b5','IPA New Western 50 cl',9.5), I('b6','IPA New Western pichet 1,5 L',29)
+    ]},
+    {titre:'Ciney Blonde, bière belge (pression)', items:[
+      I('b7','Ciney Blonde 25 cl',6), I('b8','Ciney Blonde 50 cl',10)
+    ]},
+    {titre:'Gallia Blanche, Weiss & Versa (pression)', items:[
+      I('b9','Gallia Blanche 25 cl',4.5), I('b10','Gallia Blanche 50 cl',8)
+    ]},
+    {titre:'Bouteilles 33 cl', items:[
+      I('b11','Heineken sans alcool',4), I('b12','Desperados',6), I('b13','Bière ambrée Nepo Alpic',7)
+    ]}
+  ]},
+  {id:'softs', nom:'Softs', sections:[
+    {titre:'Boissons fraîches sans alcool', items:[
+      I('s1','Coca-Cola 33 cl',4), I('s2','Coca-Cola Zéro 33 cl',4), I('s3','Orangina 25 cl',4), I('s4','Perrier 33 cl',4),
+      I('s5','Fuze tea pêche 25 cl',4), I('s6','Schweppes tonic 25 cl',4.5), I('s7','Schweppes agrumes 25 cl',5), I('s8','Ginger Beer 25 cl',4.5),
+      I('s9','Limonade 25 cl',4), I('s10','Sirop à l\'eau 25 cl',3,'Supplément sirop +0,20 €'),
+      I('s11','Jus Granini orange 25 cl',5), I('s12','Jus Granini pomme 25 cl',5), I('s13','Jus Granini ananas 25 cl',5),
+      I('s14','Jus Granini fraise 25 cl',5), I('s15','Jus Granini tomate 25 cl',5)
+    ]},
+    {titre:'Eaux San Benedetto', items:[
+      I('e1','Eau plate 50 cl',4), I('e2','Eau plate 1 L',6), I('e3','Eau gazeuse 50 cl',4.5), I('e4','Eau gazeuse 1 L',6.5)
+    ]}
+  ]},
+  {id:'manger', nom:'Planches & Tapas', sections:[
+    {titre:'Planches à partager (2 à 3 personnes)', items:[
+      I('p1','Poz\'Savoy',22,'Pommes de terre grenailles rôties au thym, tomme fondante à l\'ail vin blanc, terrine, toasts grillés, diots'),
+      I('p2','Poz\'Mixte',24,'Charcuteries, fromages, cerneaux de noix & sa roquette'),
+      I('p3','Poz\'Chic Trio',22,'Tapenades : tomates séchées, olives noires & houmous, mini-tartines grillées, fruits secs de saison & roquette')
+    ]},
+    {titre:'Tapas', items:[
+      I('a1','Bol de frites maison',6.9),
+      I('a2','Un tartinable au choix',7.5,'& ses mini-tartines grillés salés'),
+      I('a3','Bol d\'aiguillettes de poulet panées',6.9,'200 g, sauce ail & fines herbes'),
+      I('a4','Tartines chèvre miel',7.5,'Toastés au four, fromage de chèvre, miel sur lit de salade'),
+      I('a5','Pommes de terre grenailles',7,'Rôties au thym, tomme fondante à l\'ail vin blanc')
+    ]}
+  ]}
+];
+const MENU_INDEX = {};
+MENU.forEach(c=>c.sections.forEach(sec=>sec.items.forEach(it=>{ MENU_INDEX[it.id]=it; })));
+
+// --- Commandes ---
+function cleanItems(raw){
+  if(!Array.isArray(raw) || raw.length<1 || raw.length>40) return null;
+  let m={}, total=0;
+  for(const x of raw){
+    let it=x&&MENU_INDEX[String(x.id)]; let q=Math.floor(Number(x&&x.q));
+    if(!it || !(q>=1) || q>20) return null;
+    m[it.id]=(m[it.id]||0)+q;
+  }
+  let items=[];
+  for(const id in m){ if(m[id]>20) return null; total+=m[id]; items.push({id, nom:MENU_INDEX[id].nom, q:m[id], prix:MENU_INDEX[id].prix}); }
+  if(total>60) return null;
+  return items;
+}
+function addOrder(pseudo, items, dev, cid){
+  const total=Math.round(items.reduce((a,i)=>a+i.q*i.prix,0)*100)/100;
+  const o={id:++state.orderSeq, pseudo, items, total, dev:String(dev||''), cid:String(cid||''), t:Date.now(), status:'new', seenAt:null, servedAt:null};
+  state.orders.push(o);
+  if(state.orders.length>500) state.orders.shift();
+  return o;
+}
+app.get('/api/menu', (req,res)=>{ res.json({menu:MENU, ouvert:!!state.ordersOpen && !state.final}); });
+const derniereCommande = {};
+app.post('/api/order', (req,res)=>{
+  let b=req.body||{};
+  if(String(b.token||'')!==JETON){ res.status(403).json({error:'badtoken'}); return; }
+  if(!state.ordersOpen || state.final){ res.status(423).json({error:'closed'}); return; }
+  let p=pseudoOf(b), key=p.toLowerCase();
+  let existant=state.joueurs.find(x=>x.toLowerCase()===key);
+  let dev=String(b.device||'').slice(0,64);
+  if(!existant || !state.players[existant] || state.owners[key]===undefined || state.owners[key]!==dev){ res.status(403).json({error:'inconnu'}); return; }
+  p=existant;
+  let cid=String(b.cid||'').slice(0,40);
+  if(cid){ let deja=state.orders.find(o=>o.cid===cid && o.dev===dev); if(deja){ res.json({ok:true,id:deja.id}); return; } }
+  let items=cleanItems(b.items);
+  if(!items){ res.status(400).json({error:'bad'}); return; }
+  if(state.orders.some(o=>o.pseudo===p && o.status==='new')){ res.status(409).json({error:'pending'}); return; }
+  let now=Date.now();
+  if(derniereCommande[key] && now-derniereCommande[key]<20000){ res.status(429).json({error:'trop'}); return; }
+  derniereCommande[key]=now;
+  let o=addOrder(p, items, dev, cid);
+  res.json({ok:true,id:o.id});
+});
+app.get('/api/order/status', (req,res)=>{
+  let dev=String((req.query&&req.query.device)||'').slice(0,64);
+  let ids=String((req.query&&req.query.ids)||'').split(',').map(Number).filter(n=>n>0).slice(0,30);
+  res.json({ouvert:!!state.ordersOpen, orders:state.orders.filter(o=>ids.includes(o.id)&&o.dev===dev).map(o=>({id:o.id,status:o.status}))});
+});
+
+// --- Côté réception (même mot de passe que l'animatrice) ---
+function receptionState(){ return {ouvert:!!state.ordersOpen, partieFinie:!!state.final, orders:state.orders.map(o=>({id:o.id,pseudo:o.pseudo,items:o.items,total:o.total,t:o.t,status:o.status,seenAt:o.seenAt,servedAt:o.servedAt})), now:Date.now()}; }
+app.get('/api/reception/state', (req,res)=>{ if(!checkHost(req,res)) return; res.json(receptionState()); });
+app.post('/api/reception', (req,res)=>{
+  if(!checkHost(req,res)) return;
+  let b=req.body||{}, o=state.orders.find(x=>x.id===Number(b.id));
+  if(b.action==='open') state.ordersOpen=true;
+  if(b.action==='close') state.ordersOpen=false;
+  if(b.action==='seen' && o && o.status==='new'){ o.status='seen'; o.seenAt=Date.now(); }
+  if(b.action==='served' && o && o.status==='seen'){ o.status='served'; o.servedAt=Date.now(); }
+  if(b.action==='restore' && o && o.status==='served'){ o.status='seen'; o.servedAt=null; }
+  if(b.action==='clear'){ state.orders=[]; for(const k in derniereCommande) delete derniereCommande[k]; }
+  if(b.action==='test'){ addOrder('TEST', [{id:'c4',nom:'Mojito',q:2,prix:10},{id:'p2',nom:'Poz\'Mixte',q:1,prix:24},{id:'s1',nom:'Coca-Cola 33 cl',q:1,prix:4}], 'test', ''); }
+  res.json(receptionState());
+});
 
 // Côté joueurs
 app.get('/api/state', (req,res)=>{
@@ -188,4 +330,4 @@ app.post('/api/host', (req,res)=>{
 });
 
 const PORT = process.env.PORT || 10000;
-app.listen(PORT, ()=> console.log('PozAimant V3.0 server on '+PORT));
+app.listen(PORT, ()=> console.log('PozAimant V3.1 server on '+PORT));
